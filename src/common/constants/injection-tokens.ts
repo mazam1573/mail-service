@@ -1,0 +1,2 @@
+export const MAIL_SENDER = Symbol('MAIL_SENDER');
+export const NODEMAILER_TRANSPORT = Symbol('NODEMAILER_TRANSPORT');

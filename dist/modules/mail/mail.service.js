@@ -17,6 +17,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.MailService = void 0;
 const common_1 = require("@nestjs/common");
+const email_status_enum_1 = require("./domain/email-status.enum");
 const injection_tokens_1 = require("../../common/constants/injection-tokens");
 const smtp_config_1 = __importDefault(require("../../config/smtp.config"));
 const email_repository_1 = require("./infrastructure/persistence/email.repository");
@@ -58,7 +59,7 @@ let MailService = class MailService {
     }
     async retryEmail(id) {
         const email = await this.getEmailById(id);
-        if (email.status === 'SENT') {
+        if (email.status === email_status_enum_1.EmailStatus.SENT) {
             throw new common_1.ConflictException(`Email ${id} was already sent`);
         }
         return this.deliverEmail(email);

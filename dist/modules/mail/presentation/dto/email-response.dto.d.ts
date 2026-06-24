@@ -1,4 +1,4 @@
-import { EmailStatus } from '@prisma/client';
+import { EmailStatus } from '../../domain/email-status.enum';
 export declare class EmailResponseDto {
     id: string;
     to: string;

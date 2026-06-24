@@ -1,8 +1,10 @@
 import { OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { PrismaClient } from '@prisma/client';
-export declare class PrismaService extends PrismaClient implements OnModuleInit, OnModuleDestroy {
+export declare class DatabaseService implements OnModuleInit, OnModuleDestroy {
+    private readonly configService;
+    private pool;
     constructor(configService: ConfigService);
     onModuleInit(): Promise<void>;
     onModuleDestroy(): Promise<void>;
+    query<T>(sql: string, params?: unknown[]): Promise<T>;
 }

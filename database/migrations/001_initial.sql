@@ -1,5 +1,4 @@
--- CreateTable
-CREATE TABLE `emails` (
+CREATE TABLE IF NOT EXISTS `emails` (
     `id` VARCHAR(191) NOT NULL,
     `to` VARCHAR(191) NOT NULL,
     `cc` TEXT NULL,
@@ -17,7 +16,7 @@ CREATE TABLE `emails` (
     `sent_at` DATETIME(3) NULL,
     `failed_at` DATETIME(3) NULL,
     `created_at` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
-    `updated_at` DATETIME(3) NOT NULL,
+    `updated_at` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
 
     UNIQUE INDEX `emails_idempotency_key_key`(`idempotency_key`),
     INDEX `emails_status_idx`(`status`),

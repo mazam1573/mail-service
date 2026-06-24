@@ -1,0 +1,34 @@
+import { Injectable, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import * as mariadb from 'mariadb';
+
+@Injectable()
+export class DatabaseService implements OnModuleInit, OnModuleDestroy {
+  private pool!: mariadb.Pool;
+
+  constructor(private readonly configService: ConfigService) {}
+
+  async onModuleInit(): Promise<void> {
+    this.pool = mariadb.createPool({
+      host: this.configService.get<string>('database.host', 'localhost'),
+      port: this.configService.get<number>('database.port', 3306),
+      user: this.configService.get<string>('database.user', 'root'),
+      password: this.configService.get<string>('database.password', ''),
+      database: this.configService.get<string>('database.name', 'mail_service'),
+      connectionLimit: this.configService.get<number>(
+        'database.connectionLimit',
+        5,
+      ),
+    });
+  }
+
+  async onModuleDestroy(): Promise<void> {
+    if (this.pool) {
+      await this.pool.end();
+    }
+  }
+
+  query<T>(sql: string, params?: unknown[]): Promise<T> {
+    return this.pool.query(sql, params);
+  }
+}

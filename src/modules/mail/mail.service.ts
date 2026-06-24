@@ -5,7 +5,8 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import type { ConfigType } from '@nestjs/config';
-import { Email } from '@prisma/client';
+import { Email } from './domain/email.entity';
+import { EmailStatus } from './domain/email-status.enum';
 import { MAIL_SENDER } from '../../common/constants/injection-tokens';
 import smtpConfig from '../../config/smtp.config';
 import type { MailSenderPort } from './application/ports/mail-sender.port';
@@ -58,7 +59,7 @@ export class MailService {
   async retryEmail(id: string): Promise<Email> {
     const email = await this.getEmailById(id);
 
-    if (email.status === 'SENT') {
+    if (email.status === EmailStatus.SENT) {
       throw new ConflictException(`Email ${id} was already sent`);
     }
 

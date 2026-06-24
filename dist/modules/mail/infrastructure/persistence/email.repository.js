@@ -11,68 +11,98 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.EmailRepository = void 0;
 const common_1 = require("@nestjs/common");
-const client_1 = require("@prisma/client");
-const prisma_service_1 = require("../../../../shared/infrastructure/database/prisma.service");
+const crypto_1 = require("crypto");
+const email_status_enum_1 = require("../../domain/email-status.enum");
+const database_service_1 = require("../../../../shared/infrastructure/database/database.service");
 let EmailRepository = class EmailRepository {
-    prisma;
-    constructor(prisma) {
-        this.prisma = prisma;
+    db;
+    constructor(db) {
+        this.db = db;
     }
-    findByIdempotencyKey(idempotencyKey) {
-        return this.prisma.email.findUnique({
-            where: { idempotencyKey },
-        });
+    async findByIdempotencyKey(idempotencyKey) {
+        const rows = await this.db.query('SELECT * FROM emails WHERE idempotency_key = ? LIMIT 1', [idempotencyKey]);
+        return rows[0] ? mapRowToEmail(rows[0]) : null;
     }
-    findById(id) {
-        return this.prisma.email.findUnique({
-            where: { id },
-        });
+    async findById(id) {
+        const rows = await this.db.query('SELECT * FROM emails WHERE id = ? LIMIT 1', [id]);
+        return rows[0] ? mapRowToEmail(rows[0]) : null;
     }
-    create(data) {
-        return this.prisma.email.create({
-            data: {
-                ...data,
-                status: client_1.EmailStatus.QUEUED,
-            },
-        });
+    async create(data) {
+        const id = (0, crypto_1.randomUUID)();
+        await this.db.query(`INSERT INTO emails (
+        id, \`to\`, cc, bcc, from_address, reply_to, subject,
+        html_body, text_body, status, idempotency_key, attempt_count,
+        created_at, updated_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, NOW(3), NOW(3))`, [
+            id,
+            data.to,
+            data.cc ?? null,
+            data.bcc ?? null,
+            data.fromAddress,
+            data.replyTo ?? null,
+            data.subject,
+            data.htmlBody ?? null,
+            data.textBody ?? null,
+            email_status_enum_1.EmailStatus.QUEUED,
+            data.idempotencyKey ?? null,
+        ]);
+        const email = await this.findById(id);
+        if (!email) {
+            throw new Error(`Failed to create email ${id}`);
+        }
+        return email;
     }
-    markProcessing(id) {
-        return this.prisma.email.update({
-            where: { id },
-            data: {
-                status: client_1.EmailStatus.PROCESSING,
-                attemptCount: { increment: 1 },
-            },
-        });
+    async markProcessing(id) {
+        await this.db.query(`UPDATE emails
+       SET status = ?, attempt_count = attempt_count + 1, updated_at = NOW(3)
+       WHERE id = ?`, [email_status_enum_1.EmailStatus.PROCESSING, id]);
+        return this.requireById(id);
     }
-    markSent(id, messageId) {
-        return this.prisma.email.update({
-            where: { id },
-            data: {
-                status: client_1.EmailStatus.SENT,
-                messageId,
-                sentAt: new Date(),
-                lastError: null,
-            },
-        });
+    async markSent(id, messageId) {
+        await this.db.query(`UPDATE emails
+       SET status = ?, message_id = ?, sent_at = NOW(3), last_error = NULL, updated_at = NOW(3)
+       WHERE id = ?`, [email_status_enum_1.EmailStatus.SENT, messageId, id]);
+        return this.requireById(id);
     }
-    markFailed(id, error) {
-        return this.prisma.email.update({
-            where: { id },
-            data: {
-                status: client_1.EmailStatus.FAILED,
-                failedAt: new Date(),
-                lastError: error,
-            },
-        });
+    async markFailed(id, error) {
+        await this.db.query(`UPDATE emails
+       SET status = ?, failed_at = NOW(3), last_error = ?, updated_at = NOW(3)
+       WHERE id = ?`, [email_status_enum_1.EmailStatus.FAILED, error, id]);
+        return this.requireById(id);
     }
-    findMany(args) {
-        return this.prisma.email.findMany(args);
+    async requireById(id) {
+        const email = await this.findById(id);
+        if (!email) {
+            throw new Error(`Email ${id} not found`);
+        }
+        return email;
     }
 };
 exports.EmailRepository = EmailRepository;
 exports.EmailRepository = EmailRepository = __decorate([
     (0, common_1.Injectable)(),
-    __metadata("design:paramtypes", [prisma_service_1.PrismaService])
+    __metadata("design:paramtypes", [database_service_1.DatabaseService])
 ], EmailRepository);
+function mapRowToEmail(row) {
+    return {
+        id: row.id,
+        to: row.to,
+        cc: row.cc,
+        bcc: row.bcc,
+        fromAddress: row.from_address,
+        replyTo: row.reply_to,
+        subject: row.subject,
+        htmlBody: row.html_body,
+        textBody: row.text_body,
+        status: row.status,
+        messageId: row.message_id,
+        idempotencyKey: row.idempotency_key,
+        attemptCount: row.attempt_count,
+        lastError: row.last_error,
+        sentAt: row.sent_at,
+        failedAt: row.failed_at,
+        createdAt: row.created_at,
+        updatedAt: row.updated_at,
+    };
+}
 //# sourceMappingURL=email.repository.js.map

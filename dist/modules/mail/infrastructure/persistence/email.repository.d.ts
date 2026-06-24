@@ -1,5 +1,5 @@
-import { Email, Prisma } from '@prisma/client';
-import { PrismaService } from '../../../../shared/infrastructure/database/prisma.service';
+import { Email } from '../../domain/email.entity';
+import { DatabaseService } from '../../../../shared/infrastructure/database/database.service';
 export interface CreateEmailInput {
     to: string;
     cc?: string;
@@ -12,13 +12,13 @@ export interface CreateEmailInput {
     idempotencyKey?: string;
 }
 export declare class EmailRepository {
-    private readonly prisma;
-    constructor(prisma: PrismaService);
+    private readonly db;
+    constructor(db: DatabaseService);
     findByIdempotencyKey(idempotencyKey: string): Promise<Email | null>;
     findById(id: string): Promise<Email | null>;
     create(data: CreateEmailInput): Promise<Email>;
     markProcessing(id: string): Promise<Email>;
     markSent(id: string, messageId: string): Promise<Email>;
     markFailed(id: string, error: string): Promise<Email>;
-    findMany(args?: Prisma.EmailFindManyArgs): Promise<Email[]>;
+    private requireById;
 }

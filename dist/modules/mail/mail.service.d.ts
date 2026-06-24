@@ -1,5 +1,5 @@
 import type { ConfigType } from '@nestjs/config';
-import { Email } from '@prisma/client';
+import { Email } from './domain/email.entity';
 import smtpConfig from '../../config/smtp.config';
 import type { MailSenderPort } from './application/ports/mail-sender.port';
 import { EmailRepository } from './infrastructure/persistence/email.repository';

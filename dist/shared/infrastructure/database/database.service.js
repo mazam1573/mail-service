@@ -46,6 +46,7 @@ exports.DatabaseService = void 0;
 const common_1 = require("@nestjs/common");
 const config_1 = require("@nestjs/config");
 const mariadb = __importStar(require("mariadb"));
+const run_migrations_1 = require("./run-migrations");
 let DatabaseService = class DatabaseService {
     configService;
     pool;
@@ -53,6 +54,7 @@ let DatabaseService = class DatabaseService {
         this.configService = configService;
     }
     async onModuleInit() {
+        await (0, run_migrations_1.runDatabaseMigrations)(this.configService);
         this.pool = mariadb.createPool({
             host: this.configService.get('database.host', '127.0.0.1'),
             port: this.configService.get('database.port', 3306),

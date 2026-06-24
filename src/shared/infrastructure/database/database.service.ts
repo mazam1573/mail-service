@@ -1,6 +1,7 @@
 import { Injectable, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import * as mariadb from 'mariadb';
+import { runDatabaseMigrations } from './run-migrations';
 
 @Injectable()
 export class DatabaseService implements OnModuleInit, OnModuleDestroy {
@@ -9,6 +10,8 @@ export class DatabaseService implements OnModuleInit, OnModuleDestroy {
   constructor(private readonly configService: ConfigService) {}
 
   async onModuleInit(): Promise<void> {
+    await runDatabaseMigrations(this.configService);
+
     this.pool = mariadb.createPool({
       host: this.configService.get<string>('database.host', '127.0.0.1'),
       port: this.configService.get<number>('database.port', 3306),

@@ -67,6 +67,19 @@ let MailService = class MailService {
     async verifySmtpConnection() {
         return this.mailSender.verifyConnection();
     }
+    getSmtpDiagnostics() {
+        return {
+            host: this.smtp.host,
+            port: this.smtp.port,
+            secure: this.smtp.secure,
+            requireTls: this.smtp.requireTls,
+            user: this.smtp.user,
+            from: this.smtp.from,
+            pool: this.smtp.pool,
+            passwordConfigured: this.smtp.pass.length > 0,
+            passwordLength: this.smtp.pass.length,
+        };
+    }
     async deliverEmail(email) {
         await this.emailRepository.markProcessing(email.id);
         try {

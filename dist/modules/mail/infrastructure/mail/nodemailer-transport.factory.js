@@ -40,6 +40,7 @@ const createSmtpTransport = (config) => {
         host: config.host,
         port: config.port,
         secure: config.secure,
+        requireTLS: config.requireTls,
         auth: config.user
             ? {
                 user: config.user,
@@ -49,6 +50,11 @@ const createSmtpTransport = (config) => {
         pool: config.pool,
         maxConnections: config.maxConnections,
         maxMessages: config.maxMessages,
+        connectionTimeout: config.connectionTimeout,
+        greetingTimeout: config.connectionTimeout,
+        tls: {
+            rejectUnauthorized: config.tlsRejectUnauthorized,
+        },
     });
 };
 exports.createSmtpTransport = createSmtpTransport;

@@ -32,12 +32,14 @@ export class NodemailerMailSender implements MailSenderPort {
     };
   }
 
-  async verifyConnection(): Promise<boolean> {
+  async verifyConnection(): Promise<{ ok: boolean; error?: string }> {
     try {
       await this.transporter.verify();
-      return true;
-    } catch {
-      return false;
+      return { ok: true };
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : 'Unknown SMTP error';
+      return { ok: false, error: message };
     }
   }
 }

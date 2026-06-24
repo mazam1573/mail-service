@@ -24,9 +24,11 @@ let HealthController = class HealthController {
         };
     }
     async checkSmtp() {
-        const smtp = await this.mailService.verifySmtpConnection();
+        const result = await this.mailService.verifySmtpConnection();
         return {
-            smtp: smtp ? 'up' : 'down',
+            smtp: result.ok ? 'up' : 'down',
+            ...(result.error ? { error: result.error } : {}),
+            diagnostics: this.mailService.getSmtpDiagnostics(),
             timestamp: new Date().toISOString(),
         };
     }

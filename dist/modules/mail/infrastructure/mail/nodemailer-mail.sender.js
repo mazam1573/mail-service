@@ -39,10 +39,11 @@ let NodemailerMailSender = class NodemailerMailSender {
     async verifyConnection() {
         try {
             await this.transporter.verify();
-            return true;
+            return { ok: true };
         }
-        catch {
-            return false;
+        catch (error) {
+            const message = error instanceof Error ? error.message : 'Unknown SMTP error';
+            return { ok: false, error: message };
         }
     }
 };

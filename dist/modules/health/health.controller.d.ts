@@ -7,7 +7,19 @@ export declare class HealthController {
         timestamp: string;
     };
     checkSmtp(): Promise<{
-        smtp: string;
+        diagnostics: {
+            host: string;
+            port: number;
+            secure: boolean;
+            requireTls: boolean;
+            user: string;
+            from: string;
+            pool: boolean;
+            passwordConfigured: boolean;
+            passwordLength: number;
+        };
         timestamp: string;
+        error?: string | undefined;
+        smtp: string;
     }>;
 }

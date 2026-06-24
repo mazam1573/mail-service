@@ -4,5 +4,8 @@ export declare class NodemailerMailSender implements MailSenderPort {
     private readonly transporter;
     constructor(transporter: Transporter);
     send(email: OutboundEmail): Promise<SendResult>;
-    verifyConnection(): Promise<boolean>;
+    verifyConnection(): Promise<{
+        ok: boolean;
+        error?: string;
+    }>;
 }

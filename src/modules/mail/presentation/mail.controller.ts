@@ -13,6 +13,18 @@ import { SendEmailDto } from './dto/send-email.dto';
 export class MailController {
   constructor(private readonly mailService: MailService) {}
 
+  @Get()
+  getApiInfo() {
+    return {
+      message: 'Use POST to send an email. GET with an id to fetch one email.',
+      endpoints: {
+        send: { method: 'POST', path: '/v1/emails' },
+        getById: { method: 'GET', path: '/v1/emails/:id' },
+        retry: { method: 'POST', path: '/v1/emails/:id/retry' },
+      },
+    };
+  }
+
   @Post()
   async sendEmail(@Body() dto: SendEmailDto): Promise<EmailResponseDto> {
     const email = await this.mailService.sendEmail(dto);

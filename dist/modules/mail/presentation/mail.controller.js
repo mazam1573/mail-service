@@ -22,6 +22,16 @@ let MailController = class MailController {
     constructor(mailService) {
         this.mailService = mailService;
     }
+    getApiInfo() {
+        return {
+            message: 'Use POST to send an email. GET with an id to fetch one email.',
+            endpoints: {
+                send: { method: 'POST', path: '/v1/emails' },
+                getById: { method: 'GET', path: '/v1/emails/:id' },
+                retry: { method: 'POST', path: '/v1/emails/:id/retry' },
+            },
+        };
+    }
     async sendEmail(dto) {
         const email = await this.mailService.sendEmail(dto);
         return email_response_dto_1.EmailResponseDto.fromEntity(email);
@@ -36,6 +46,12 @@ let MailController = class MailController {
     }
 };
 exports.MailController = MailController;
+__decorate([
+    (0, common_1.Get)(),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", []),
+    __metadata("design:returntype", void 0)
+], MailController.prototype, "getApiInfo", null);
 __decorate([
     (0, common_1.Post)(),
     __param(0, (0, common_1.Body)()),

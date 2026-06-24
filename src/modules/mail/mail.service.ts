@@ -66,8 +66,22 @@ export class MailService {
     return this.deliverEmail(email);
   }
 
-  async verifySmtpConnection(): Promise<boolean> {
+  async verifySmtpConnection(): Promise<{ ok: boolean; error?: string }> {
     return this.mailSender.verifyConnection();
+  }
+
+  getSmtpDiagnostics() {
+    return {
+      host: this.smtp.host,
+      port: this.smtp.port,
+      secure: this.smtp.secure,
+      requireTls: this.smtp.requireTls,
+      user: this.smtp.user,
+      from: this.smtp.from,
+      pool: this.smtp.pool,
+      passwordConfigured: this.smtp.pass.length > 0,
+      passwordLength: this.smtp.pass.length,
+    };
   }
 
   private async deliverEmail(email: Email): Promise<Email> {

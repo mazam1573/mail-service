@@ -7,6 +7,7 @@ export const createSmtpTransport = (config: ConfigType<typeof smtpConfig>) => {
     host: config.host,
     port: config.port,
     secure: config.secure,
+    requireTLS: config.requireTls,
     auth: config.user
       ? {
           user: config.user,
@@ -16,5 +17,10 @@ export const createSmtpTransport = (config: ConfigType<typeof smtpConfig>) => {
     pool: config.pool,
     maxConnections: config.maxConnections,
     maxMessages: config.maxMessages,
+    connectionTimeout: config.connectionTimeout,
+    greetingTimeout: config.connectionTimeout,
+    tls: {
+      rejectUnauthorized: config.tlsRejectUnauthorized,
+    },
   } as nodemailer.TransportOptions);
 };

@@ -16,5 +16,8 @@ export interface SendResult {
 }
 export interface MailSenderPort {
     send(email: OutboundEmail): Promise<SendResult>;
-    verifyConnection(): Promise<boolean>;
+    verifyConnection(): Promise<{
+        ok: boolean;
+        error?: string;
+    }>;
 }

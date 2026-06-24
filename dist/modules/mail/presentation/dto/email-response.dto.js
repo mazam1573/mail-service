@@ -19,9 +19,9 @@ class EmailResponseDto {
         dto.status = email.status;
         dto.messageId = email.messageId;
         dto.lastError = email.lastError;
-        dto.sentAt = email.sentAt;
-        dto.failedAt = email.failedAt;
-        dto.createdAt = email.createdAt;
+        dto.sentAt = email.sentAt?.toISOString() ?? null;
+        dto.failedAt = email.failedAt?.toISOString() ?? null;
+        dto.createdAt = email.createdAt.toISOString();
         return dto;
     }
 }

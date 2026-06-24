@@ -6,9 +6,9 @@ export declare class EmailResponseDto {
     status: EmailStatus;
     messageId: string | null;
     lastError: string | null;
-    sentAt: Date | null;
-    failedAt: Date | null;
-    createdAt: Date;
+    sentAt: string | null;
+    failedAt: string | null;
+    createdAt: string;
     static fromEntity(email: {
         id: string;
         to: string;

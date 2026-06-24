@@ -127,23 +127,23 @@ export class EmailRepository {
 
 function mapRowToEmail(row: EmailRow): Email {
   return {
-    id: row.id,
-    to: row.to,
+    id: String(row.id),
+    to: String(row.to),
     cc: row.cc,
     bcc: row.bcc,
-    fromAddress: row.from_address,
+    fromAddress: String(row.from_address),
     replyTo: row.reply_to,
-    subject: row.subject,
+    subject: String(row.subject),
     htmlBody: row.html_body,
     textBody: row.text_body,
-    status: row.status,
+    status: row.status as EmailStatus,
     messageId: row.message_id,
     idempotencyKey: row.idempotency_key,
-    attemptCount: row.attempt_count,
+    attemptCount: Number(row.attempt_count),
     lastError: row.last_error,
-    sentAt: row.sent_at,
-    failedAt: row.failed_at,
-    createdAt: row.created_at,
-    updatedAt: row.updated_at,
+    sentAt: row.sent_at ? new Date(row.sent_at) : null,
+    failedAt: row.failed_at ? new Date(row.failed_at) : null,
+    createdAt: new Date(row.created_at),
+    updatedAt: new Date(row.updated_at),
   };
 }

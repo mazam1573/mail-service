@@ -10,7 +10,7 @@ export class DatabaseService implements OnModuleInit, OnModuleDestroy {
 
   async onModuleInit(): Promise<void> {
     this.pool = mariadb.createPool({
-      host: this.configService.get<string>('database.host', 'localhost'),
+      host: this.configService.get<string>('database.host', '127.0.0.1'),
       port: this.configService.get<number>('database.port', 3306),
       user: this.configService.get<string>('database.user', 'root'),
       password: this.configService.get<string>('database.password', ''),
@@ -19,6 +19,8 @@ export class DatabaseService implements OnModuleInit, OnModuleDestroy {
         'database.connectionLimit',
         5,
       ),
+      connectTimeout: 10000,
+      supportBigNumbers: false,
     });
   }
 

@@ -7,9 +7,9 @@ export class EmailResponseDto {
   status!: EmailStatus;
   messageId!: string | null;
   lastError!: string | null;
-  sentAt!: Date | null;
-  failedAt!: Date | null;
-  createdAt!: Date;
+  sentAt!: string | null;
+  failedAt!: string | null;
+  createdAt!: string;
 
   static fromEntity(email: {
     id: string;
@@ -29,9 +29,9 @@ export class EmailResponseDto {
     dto.status = email.status;
     dto.messageId = email.messageId;
     dto.lastError = email.lastError;
-    dto.sentAt = email.sentAt;
-    dto.failedAt = email.failedAt;
-    dto.createdAt = email.createdAt;
+    dto.sentAt = email.sentAt?.toISOString() ?? null;
+    dto.failedAt = email.failedAt?.toISOString() ?? null;
+    dto.createdAt = email.createdAt.toISOString();
     return dto;
   }
 }

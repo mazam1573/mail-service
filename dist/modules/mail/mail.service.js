@@ -98,7 +98,12 @@ let MailService = class MailService {
         }
         catch (error) {
             const message = error instanceof Error ? error.message : 'Unknown mail delivery error';
-            return this.emailRepository.markFailed(email.id, message);
+            try {
+                return await this.emailRepository.markFailed(email.id, message);
+            }
+            catch {
+                throw new Error(`Mail delivery failed: ${message}`);
+            }
         }
     }
 };

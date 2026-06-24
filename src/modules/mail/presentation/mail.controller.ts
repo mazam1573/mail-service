@@ -26,7 +26,7 @@ export class MailController {
   }
 
   @Post()
-  async sendEmail(@Body() dto: SendEmailDto): Promise<EmailResponseDto> {
+  async sendEmail(@Body() dto: SendEmailDto) {
     const email = await this.mailService.sendEmail(dto);
     return EmailResponseDto.fromEntity(email);
   }

@@ -54,12 +54,14 @@ let DatabaseService = class DatabaseService {
     }
     async onModuleInit() {
         this.pool = mariadb.createPool({
-            host: this.configService.get('database.host', 'localhost'),
+            host: this.configService.get('database.host', '127.0.0.1'),
             port: this.configService.get('database.port', 3306),
             user: this.configService.get('database.user', 'root'),
             password: this.configService.get('database.password', ''),
             database: this.configService.get('database.name', 'mail_service'),
             connectionLimit: this.configService.get('database.connectionLimit', 5),
+            connectTimeout: 10000,
+            supportBigNumbers: false,
         });
     }
     async onModuleDestroy() {

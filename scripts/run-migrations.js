@@ -3,16 +3,16 @@ require('dotenv').config();
 const fs = require('fs');
 const path = require('path');
 const mariadb = require('mariadb');
+const { getDatabasePoolConfig } = require('./database-config');
 
 async function runMigrations() {
-  const pool = mariadb.createPool({
-    host: process.env.DATABASE_HOST ?? 'localhost',
-    port: parseInt(process.env.DATABASE_PORT ?? '3306', 10),
-    user: process.env.DATABASE_USER ?? 'root',
-    password: process.env.DATABASE_PASSWORD ?? '',
-    database: process.env.DATABASE_NAME ?? 'mail_service',
-    multipleStatements: true,
-  });
+  const config = getDatabasePoolConfig();
+
+  console.log(
+    `Connecting to database ${config.database} at ${config.host}:${config.port} as ${config.user}`,
+  );
+
+  const pool = mariadb.createPool(config);
 
   try {
     const migrationsDir = path.join(__dirname, '..', 'database', 'migrations');
@@ -34,6 +34,9 @@ async function runMigrations() {
 }
 
 runMigrations().catch((error) => {
-  console.error('Migration failed:', error);
+  console.error('Migration failed:', error.message ?? error);
+  if (error.cause?.sqlMessage) {
+    console.error('Cause:', error.cause.sqlMessage);
+  }
   process.exit(1);
 });

@@ -1,0 +1,18 @@
+function resolveDatabaseHost(host) {
+  const value = (host ?? '127.0.0.1').trim();
+  return value === 'localhost' ? '127.0.0.1' : value;
+}
+
+function getDatabasePoolConfig() {
+  return {
+    host: resolveDatabaseHost(process.env.DATABASE_HOST),
+    port: parseInt(process.env.DATABASE_PORT ?? '3306', 10),
+    user: process.env.DATABASE_USER ?? 'root',
+    password: process.env.DATABASE_PASSWORD ?? '',
+    database: process.env.DATABASE_NAME ?? 'mail_service',
+    connectTimeout: 10000,
+    multipleStatements: true,
+  };
+}
+
+module.exports = { resolveDatabaseHost, getDatabasePoolConfig };

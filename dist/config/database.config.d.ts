@@ -1,3 +1,4 @@
+export declare function resolveDatabaseHost(host?: string): string;
 declare const _default: (() => {
     host: string;
     port: number;

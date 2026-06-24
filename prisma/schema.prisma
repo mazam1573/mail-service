@@ -1,0 +1,39 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+enum EmailStatus {
+  QUEUED
+  PROCESSING
+  SENT
+  FAILED
+}
+
+model Email {
+  id             String      @id @default(uuid())
+  to             String
+  cc             String?     @db.Text
+  bcc            String?     @db.Text
+  fromAddress    String      @map("from_address")
+  replyTo        String?     @map("reply_to")
+  subject        String
+  htmlBody       String?     @map("html_body") @db.LongText
+  textBody       String?     @map("text_body") @db.LongText
+  status         EmailStatus @default(QUEUED)
+  messageId      String?     @map("message_id")
+  idempotencyKey String?     @unique @map("idempotency_key")
+  attemptCount   Int         @default(0) @map("attempt_count")
+  lastError      String?     @map("last_error") @db.Text
+  sentAt         DateTime?   @map("sent_at")
+  failedAt       DateTime?   @map("failed_at")
+  createdAt      DateTime    @default(now()) @map("created_at")
+  updatedAt      DateTime    @updatedAt @map("updated_at")
+
+  @@index([status])
+  @@index([createdAt])
+  @@map("emails")
+}
